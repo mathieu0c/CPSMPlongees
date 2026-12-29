@@ -16,10 +16,8 @@ namespace cpsm {
 DiveEditMembers::DiveEditMembers(QObject *parent) : DiveEditNonMembers{parent} {}
 
 void DiveEditMembers::LoadFromDB() {
-  static QVector<db::DivingType> diving_type_list{};
-  if (diving_type_list.size() == 0) {
-    SPDLOG_ERROR("Failed to load diving types from db. Retrying... (Or first attempt)");
-    diving_type_list = ::db::readLFromDB<db::DivingType>(
+  if (m_db_diving_types.empty()) {
+    const auto diving_type_list = ::db::readLFromDB<db::DivingType>(
         ::db::Def(), db::ExtractDivingType, "SELECT * FROM %0", {db::DivingType::db_table}, {});
     for (const auto &diving_type : diving_type_list) {
       m_db_diving_types[diving_type.diving_type_id] = diving_type;
